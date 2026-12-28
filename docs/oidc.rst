@@ -138,9 +138,9 @@ including premium access when payments are disabled.
 Login and sessions
 ------------------
 
-With OIDC as the only login method, Sirepo's login page automatically starts
-single sign-on. When other methods are enabled, users select
-``Sign in with Single Sign-On``. The browser visits
+On Sirepo's login page, users select ``Sign in with Single Sign-On``
+(Sirepo does not auto-redirect to the provider so signing out does not
+immediately sign the user back in). The browser visits
 ``/auth-oidc-login/<simulation_type>``, signs in at the provider, and returns to
 the callback. After login, Sirepo returns to the selected application or its
 registration page.

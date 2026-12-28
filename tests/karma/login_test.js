@@ -14,7 +14,7 @@ describe('OpenID Connect login', function() {
         expect(requestSender.localRedirect).not.toHaveBeenCalled();
     }));
 
-    it('should select a sole OIDC method through the normal login page', inject(function($controller) {
+    it('should not auto-redirect when OIDC is the sole login method', inject(function($controller) {
         const requestSender = {
             localRedirect: jasmine.createSpy('localRedirect'),
         };
@@ -23,9 +23,7 @@ describe('OpenID Connect login', function() {
             authState: {isLoggedIn: false, visibleMethods: ['oidc']},
             requestSender: requestSender,
         });
-        expect(requestSender.localRedirect).toHaveBeenCalledWith(
-            'loginWith', {':method': 'oidc'}
-        );
+        expect(requestSender.localRedirect).not.toHaveBeenCalled();
     }));
 
     it('should start OIDC with browser navigation rather than an API request', inject(function($controller) {

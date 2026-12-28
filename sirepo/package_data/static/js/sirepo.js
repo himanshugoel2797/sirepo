@@ -4658,7 +4658,7 @@ SIREPO.app.controller('LoginController', function (authService, authState, reque
         return;
     }
 
-    if (authState.visibleMethods.length === 1) {
+    if (authState.visibleMethods.length === 1 && authState.visibleMethods[0] !== 'oidc') {
         requestSender.localRedirect(
             'loginWith',
             {':method': authState.visibleMethods[0]}
