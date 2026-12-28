@@ -20,6 +20,6 @@ RUN --mount=type=bind,source=.,target=/tmp/sirepo-src \
     rm -rf /tmp/sirepo-build && \
     python -c "import sirepo.auth.oidc, authlib, httpx, joserfc; print('OIDC OK:', authlib.__version__, httpx.__version__, joserfc.__version__)" && \
     tmp_static=$(mktemp -d) && \
-    sirepo static_files gen "$tmp_static" && \
-    (( $(find "$tmp_static" | wc -l) >= 100 )) && \
+    SIREPO_SRDB_ROOT="$tmp_static/db" sirepo static_files gen "$tmp_static/out" && \
+    (( $(find "$tmp_static/out" | wc -l) >= 100 )) && \
     rm -rf "$tmp_static"
