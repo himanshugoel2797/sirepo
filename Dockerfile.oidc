@@ -1,0 +1,25 @@
+# syntax=docker/dockerfile:1
+ARG BASE_IMAGE=radiasoft/sirepo:prod
+FROM ${BASE_IMAGE}
+
+SHELL ["/bin/bash", "-c"]
+
+RUN --mount=type=bind,source=.,target=/tmp/sirepo-src \
+    source ~/.bashrc && \
+    set -euo pipefail && \
+    cp -r /tmp/sirepo-src /tmp/sirepo-build && \
+    chmod -R u+w /tmp/sirepo-build && \
+    vue_src=$(python -c 'import pathlib, sirepo; p = pathlib.Path(sirepo.__file__).parent / "package_data/static/vue"; print(p if p.is_dir() else "")') && \
+    if [[ -n "$vue_src" ]]; then \
+        rm -rf /tmp/sirepo-build/sirepo/package_data/static/vue && \
+        cp -r "$vue_src" /tmp/sirepo-build/sirepo/package_data/static/vue; \
+    fi && \
+    cd /tmp/sirepo-build && \
+    pip install --no-cache-dir . && \
+    cd / && \
+    rm -rf /tmp/sirepo-build && \
+    python -c "import sirepo.auth.oidc, authlib, httpx, joserfc; print('OIDC OK:', authlib.__version__, httpx.__version__, joserfc.__version__)" && \
+    tmp_static=$(mktemp -d) && \
+    sirepo static_files gen "$tmp_static" && \
+    (( $(find "$tmp_static" | wc -l) >= 100 )) && \
+    rm -rf "$tmp_static"
